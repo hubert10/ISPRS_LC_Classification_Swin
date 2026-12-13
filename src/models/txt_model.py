@@ -7,7 +7,7 @@ from src.utils.utils_fusion import *
 from src.models.swin_segmentation import SwinSegmentation
 
 
-class TimeTextureFlair(nn.Module):
+class SITSAerNetFlair(nn.Module):
     """
     U-Tae implementation for Sentinel-2 super-patch;
     U-Net smp implementation for aerial imagery;
@@ -18,7 +18,7 @@ class TimeTextureFlair(nn.Module):
         self,
         config,
     ):
-        super(TimeTextureFlair, self).__init__()
+        super(SITSAerNetFlair, self).__init__()
 
         self.arch_vhr = smp.create_model(
             arch="unet",
