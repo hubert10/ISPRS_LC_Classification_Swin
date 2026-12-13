@@ -91,6 +91,7 @@ class TimeTextureFlair(nn.Module):
                 config["geo_enc_size"] + 13, last_spatial_dim
             )
 
+        # Upsample SITS (10m GSD) to match the GSD of Aerial imagery(20 cm) before fusion
         self.reshape_utae_output = nn.Sequential(
             nn.Upsample(size=(512, 512), mode="bilinear"),
             nn.Conv2d(self.arch_hr.encoder_widths[0], config["num_classes"], 1),
