@@ -1,0 +1,115 @@
+data:
+    path_aerial_train: "FLAIR/flair_aerial_train/" # ./flair_aerial_train/
+    path_sen_train: "FLAIR/flair_sen_train/"  # ./flair_sen_train/
+    path_labels_train: "FLAIR/flair_labels_train/" # ./flair_labels_train/
+ 
+    path_aerial_test: "FLAIR/flair_aerial_test/" # ./flair_2_aerial_test/
+    path_sen_test: "FLAIR/flair_sen_test/" # ./flair_2_sen_test/
+    path_labels_test: "FLAIR/flair_labels_test/" # ./flair_labels_train/
+
+    path_sp_centroids: "FLAIR/flair_centroids_sp_to_patch.json" # ./flair_2_centroids_sp_to_patch.json
+    path_metadata_aerial: "FLAIR/flair_aerial_metadata.json" # ./flair_aerial_metadata.json
+
+outputs:
+    out_folder: "/bigwork/nhgnkany/Outputs/ISPRS_LC_Classification_Swin/results-trial-2/"
+    out_model_name: "isprs-swin-unet"
+
+
+# The latter strings shouldn't start with a slash. 
+# If they start with a slash, then they're considered an 
+# "absolute path" and everything before them is discarded
+
+# Fusion
+sat_patch_size: 40 # in [8, 112] and multiple of 8 
+w_unet_utae: [1,1]
+drop_utae_modality: 0.0 # 1 = dropping U-TAE branch
+
+# MTD and AUG
+aerial_metadata: False
+geo_enc_size: 32
+use_augmentation: True
+
+# Sentinel Time Series filtering
+filter_clouds: True
+average_month: True
+
+# Weighting
+weights_aerial_satellite:
+                         building               : [1,1]
+                         pervious surface       : [1,1]
+                         impervious surface     : [1,1]
+                         bare soil              : [1,1]
+                         water                  : [1,1]
+                         coniferous             : [1,1]
+                         deciduous              : [1,1]
+                         brushwood              : [1,1]
+                         vineyard               : [1,1]
+                         herbaceous vegetation  : [1,1]
+                         agricutural land       : [1,1]
+                         plowed land            : [1,0]
+                         other                  : [0,0]
+
+# Inputs
+num_classes: 13
+num_channels_aerial: 5 
+num_channels_sat: 10 
+# Training
+num_epochs: 100
+batch_size: 4  # 10
+batch_size_inference: 1
+lr: 6e-5
+beta_1: 0.9
+beta_2: 0.999
+w_dec: 0.0
+optim: "ADAM" # ['SGD', 'ADAM']
+scheduler: "StepLR" # ['StepLR', 'ReduceLROnPlateau']
+
+# Computation
+num_workers: 8 
+accelerator: gpu
+gpus_per_node: 1
+num_nodes: 1
+strategy: "ddp" # ddp if multi-gpu
+# The "auto" option recognizes the machine you are on, and selects the appropriate Accelerator.
+
+
+# UTAE Model
+encoder_widths: [64,64,128,128] # 1st and last must be equivalent to decoder_widths
+decoder_widths: [64,64,128,128] # 1st and last must be equivalent to encoder_widths
+out_conv: [32, 13]
+str_conv_k: 4
+str_conv_s: 2
+str_conv_p: 1
+agg_mode: att_group
+encoder_norm: group
+n_head: 16
+d_model: 256
+d_k: 4
+ref_year: 2021 # defined for whole dataset
+ref_date: 05-15 # defined for whole dataset
+pad_value: 0
+padding_mode: reflect
+
+
+# Swin Model
+img_size: 40
+patch_size: 2
+window_size: 4
+in_chans: 10
+embed_dim: 96
+uper_head_dim: 512  # decoder internal dimension - default=512
+depths: [2, 2, 6, 2]
+num_heads: [3, 6, 12, 24]
+mlp_ratio: 4.0
+num_classes: 13
+nbts: 12
+use_te: True
+merge_after_stage: 1 # 1 : after stage 1
+timesteps_merge_option: 0  # 0: Attention Layer for uneven nbts and 1: Linear Layer only for even timesteps acquisitions
+
+#Tracking
+enable_progress_bar: True
+progress_rate: 10
+
+resume: True
+# ValueError: You selected an invalid strategy name: `strategy=None`. It must be either a string or an instance of `pytorch_lightning.strategies.Strategy`. Example choices: auto, ddp, ddp_spawn, deepspeed, ... Find a complete list of options in our documentation at https://lightning.ai

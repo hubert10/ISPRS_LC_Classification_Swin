@@ -1,0 +1,25 @@
+#!/bin/bash 
+#SBATCH --job-name=isprs_exp_swin_unet_trial_3
+#SBATCH --partition=gpu
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --gres=gpu:a100m40:2
+#SBATCH --cpus-per-task=8
+#SBATCH --mem-per-cpu=4G
+#SBATCH --time=48:00:00
+#SBATCH --mail-user=kanyamahanga@ipi.uni-hannover.de
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --output server-logs/isprs_exp_swin_unet_trial_3_%j.out
+#SBATCH --error server-logs/isprs_exp_swin_unet_trial_3_%j.err
+source load_modules.sh
+export CONDA_ENVS_PATH=$HOME/.conda/envs
+export DATA_DIR=$BIGWORK
+conda activate flair_venv
+which python
+cd $HOME/ISPRS_LC_Classification_Swin
+srun python main.py --config_file=flair-config-3.yml
+
+
+
+
+
